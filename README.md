@@ -4,7 +4,7 @@
 Complete RHEL Server Administration Project – Command Reference
 Below is a consolidated command reference for your Red Hat Enterprise Linux Server Administration and Network Configuration Project. It covers the commands used or discussed throughout the project, explains what each command does, and shows where it fits into the project.
 
-Your project covers:
+Project covers:
 1. RHEL system setup and verification
 2. User, group and permission management
 3. Network configuration and DNS
@@ -58,19 +58,10 @@ sudo dnf list installed	Lists installed packages.
 sudo dnf clean all	Clears DNF cache.
 sudo dnf makecache	Rebuilds repository metadata cache.
 
-Example:
-sudo dnf repolist
-sudo dnf update -y
-sudo dnf install -y vim curl wget net-tools
-
-
-If repositories are unavailable, check registration and repository status before attempting installation:
+check registration and repository status before attempting installation:
 sudo subscription-manager status
 sudo subscription-manager register
 sudo dnf repolist
-
-
-register requires your Red Hat account credentials and an available subscription entitlement.
 
 3. Hostname and server configuration
 Command	Purpose
@@ -82,11 +73,6 @@ sudo reboot	Restarts the server.
 Example:
 sudo hostnamectl set-hostname rhel-server
 hostnamectl
-
-
-Expected hostname:
-Static hostname: rhel-server
-
 
 4. Network configuration
 These commands are important for configuring the RHEL VM's network connection.
@@ -154,35 +140,22 @@ sudo usermod -aG linuxadmins aman
 id aman
 getent group linuxadmins
 
-
 Give a user sudo access
 
 On RHEL, the wheel group is commonly used for sudo privileges.
 sudo usermod -aG wheel aman
 
-
-Verify:
-id aman
-
-
 Switch to the user and test:
 su - aman
 sudo whoami
 
-
-Expected result:
-root
-
-
 Check sudo configuration
 sudo visudo
 
-
 This opens the sudoers configuration safely and checks its syntax when saving. The usual RHEL wheel-group rule is:
 %wheel ALL=(ALL) ALL
-
-
 Do not edit /etc/sudoers with an ordinary text editor.
+
 6. File and directory permissions
 These commands manage ownership and access permissions.
 Command	Purpose
@@ -243,8 +216,6 @@ sudo ss -tulnp | grep ':22'
 Connect from your Mac terminal:
 ssh aman@192.168.101.5
 
-
-Replace the username and IP address with your actual server details.
 8. Firewall management – firewalld
 firewalld controls which network services can receive connections.
 Command	Purpose
@@ -270,8 +241,6 @@ sudo firewall-cmd --permanent --add-service=https
 sudo firewall-cmd --reload
 sudo firewall-cmd --list-all
 
-
-Only open services your project needs. Do not expose PostgreSQL port 5432 to the public internet.
 9. Apache HTTP Server
 Apache is used to host a website on your RHEL server.
 Command	Purpose
@@ -293,11 +262,9 @@ sudo dnf install -y httpd
 sudo systemctl enable --now httpd
 sudo systemctl status httpd
 
-
 Allow website traffic:
 sudo firewall-cmd --permanent --add-service=http
 sudo firewall-cmd --reload
-
 
 Create your website:
 cd /var/www/html
@@ -316,17 +283,13 @@ Example HTML content:
 </body>
 </html>
 
-
 Save the file, then test:
 sudo apachectl configtest
 curl http://localhost
 
-
-From your Mac browser, visit:
+visit:
 http://192.168.101.5
 
-
-Use your actual VM IP address.
 10. PostgreSQL database administration
 PostgreSQL is the relational database used for creating databases, managing roles, executing SQL queries and performing backups.
 A. Installation and initialization
@@ -509,10 +472,8 @@ sudo ss -tulnp | grep ':80'
 Test the website:
 curl -I http://localhost
 
-
 Restart Apache if the cause has been identified and corrected:
 sudo systemctl restart httpd
-
 
 Verify:
 sudo systemctl status httpd
@@ -590,23 +551,18 @@ crontab -r	Removes the current user's scheduled jobs.
 sudo systemctl status crond	Checks the cron service.
 sudo systemctl enable --now crond	Enables and starts cron.
 
-For example, to run the monitoring script every five minutes:
+run the monitoring script every five minutes:
 crontab -e
-
 
 Add:
 */5 * * * * /home/aman/rhel-monitoring/monitor.sh >> /home/aman/rhel-monitoring/monitor.log 2>&1
 
-
 Check the scheduled job:
 crontab -l
-
 
 Check the output:
 tail -f ~/rhel-monitoring/monitor.log
 
-
-Replace /home/aman if your actual Linux username or home directory is different.
 16. Backup and restore – files and directories
 In addition to PostgreSQL backups, Linux administrators should understand file-level backup.
 Command	Purpose
@@ -623,98 +579,8 @@ mkdir -p ~/backup
 tar -czvf ~/backup/rhel-project-backup.tar.gz ~/rhel-monitoring
 ls -lh ~/backup
 
-
 Extract the backup:
 mkdir -p ~/restore
 tar -xzvf ~/backup/rhel-project-backup.tar.gz -C ~/restore
 
 
-17. Cloudflare Tunnel – temporary public Apache demo
-You previously ran this command successfully to make your local Apache webpage accessible through a temporary public URL:
-cloudflared tunnel --url http://192.168.101.5:80
-
-
-Command	Purpose
-cloudflared --version	Checks the installed Cloudflare Tunnel version.
-cloudflared tunnel --url http://192.168.101.5:80	Creates a temporary Quick Tunnel to Apache.
-curl http://localhost	Tests Apache locally before creating the tunnel.
-
-Your previously generated Quick Tunnel URL was:
-
-https://meat-ontario-remaining-process.trycloudflare.com
-
-This is a temporary demonstration URL, not a permanent project URL. The tunnel requires your VM, Apache service and tunnel process to remain running.
-
-Keep SSH and PostgreSQL private. Do not expose port 22 or 5432 through the public tunnel.
-18. Git and GitHub project documentation
-These commands are useful for publishing your project documentation, screenshots and README file.
-Command	Purpose
-git --version	Checks Git installation.
-git init	Initializes a local Git repository.
-git status	Displays changed files.
-git add .	Stages project files.
-"git commit -m ""Initial project upload"""	Creates a commit.
-git branch -M main	Renames the branch to main.
-git remote add origin URL	Connects to a GitHub repository.
-git push -u origin main	Uploads the branch to GitHub.
-git pull	Retrieves remote updates.
-git log --oneline	Displays commit history.
-
-Example:
-git --version
-git init
-git status
-git add .
-git commit -m "RHEL Server Administration Project"
-git branch -M main
-git remote add origin https://github.com/USERNAME/REPOSITORY.git
-git push -u origin main
-
-
-Replace USERNAME and REPOSITORY with your actual GitHub details. GitHub Pages is used for the static portfolio website; it does not host your live RHEL VM or PostgreSQL server.
-
-19. Important commands for daily RHEL administration
-These are the commands I recommend knowing well for your Linux System Administrator interview.
-Command	Main use
-systemctl	Manage Linux services
-nmcli	Configure network connections
-ip addr	Check IP addresses
-ss -tulnp	Check listening ports
-firewall-cmd	Configure firewall
-journalctl	Investigate system logs
-dnf	Install and update software
-chmod	Change file permissions
-chown	Change file ownership
-usermod	Modify user accounts
-id	Check user and group membership
-top	Monitor system processes
-df -h	Check disk space
-free -h	Check memory
-psql	Manage PostgreSQL
-pg_dump	Back up PostgreSQL databases
-curl	Test HTTP connectivity
-ssh	Remotely access a server
-
-20. Project verification checklist
-Run these commands together before taking screenshots for your project documentation.
-# Operating system
-cat /etc/redhat-release
-uname -m
-
-# Hostname and network
-hostnamectl
-ip addr
-ip route
-
-# User administration
-id
-getent group wheel
-
-# Services
-systemctl is-active sshd
-systemctl is-active firewalld
-systemctl is-active httpd
-systemctl is-active postgresql
-
-# Firewall
-sudo firewall-cmd --list-all
